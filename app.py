@@ -4,7 +4,7 @@ import plotly.express as px
 import numpy as np
 
 # ==========================================
-# CONFIGURAÇÃO
+# CONFIGURAÇÃO DA PÁGINA
 # ==========================================
 
 st.set_page_config(
@@ -14,7 +14,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# ESTILO PREMIUM
+# CSS PREMIUM
 # ==========================================
 
 st.markdown("""
@@ -40,14 +40,11 @@ div[data-testid="metric-container"] {
         #4f46e5 50%,
         #7c3aed 100%
     );
-
     color: white;
     padding: 20px;
     border-radius: 18px;
     border: none;
-
-    box-shadow:
-        0 10px 25px rgba(79,70,229,0.25);
+    box-shadow: 0 10px 25px rgba(79,70,229,0.25);
 }
 
 .block-container {
@@ -88,38 +85,21 @@ if pagina == "🏠 Dashboard":
 
     c1, c2, c3, c4 = st.columns(4)
 
-    c1.metric(
-        "💰 Receita",
-        "R$ 120.000",
-        "+18%"
-    )
-
-    c2.metric(
-        "📈 Lucro",
-        "R$ 35.000",
-        "+12%"
-    )
-
-    c3.metric(
-        "👥 Clientes",
-        "450",
-        "+8%"
-    )
-
-    c4.metric(
-        "🛒 Pedidos",
-        "1.250",
-        "+22%"
-    )
+    c1.metric("💰 Receita", "R$ 120.000", "+18%")
+    c2.metric("📈 Lucro", "R$ 35.000", "+12%")
+    c3.metric("👥 Clientes", "450", "+8%")
+    c4.metric("🛒 Pedidos", "1.250", "+22%")
 
     st.divider()
 
+    # GRÁFICO DE LINHA
+
     vendas = pd.DataFrame({
-        "Mês": ["Jan","Fev","Mar","Abr","Mai","Jun"],
-        "Valor": [50000,70000,65000,90000,120000,140000]
+        "Mês": ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun"],
+        "Valor": [50000, 70000, 65000, 90000, 120000, 140000]
     })
 
-    fig = px.line(
+    fig_linha = px.line(
         vendas,
         x="Mês",
         y="Valor",
@@ -128,50 +108,91 @@ if pagina == "🏠 Dashboard":
         title="📈 Evolução das Vendas"
     )
 
-    fig.update_traces(
-        line=dict(color="#4f46e5", width=4)
-    )
-
-    fig.update_layout(
-        paper_bgcolor="white",
-        plot_bgcolor="white",
-        font_color="#111827"
+    fig_linha.update_traces(
+        line=dict(
+            color="#4f46e5",
+            width=4
+        )
     )
 
     st.plotly_chart(
-        fig,
+        fig_linha,
         use_container_width=True
     )
 
+    st.divider()
+
+    # DADOS DOS PRODUTOS
+
+    vendas_produto = pd.DataFrame({
+        "Produto": [
+            "Notebook",
+            "Monitor",
+            "Mouse",
+            "Teclado",
+            "Impressora"
+        ],
+        "Valor": [
+            230,
+            180,
+            150,
+            120,
+            90
+        ]
+    })
+
     col1, col2 = st.columns(2)
+
+    # GRÁFICO DE PIZZA
 
     with col1:
 
-        st.subheader("🏆 Top Produtos")
+        fig_pizza = px.pie(
+            vendas_produto,
+            names="Produto",
+            values="Valor",
+            title="🥧 Participação por Produto",
+            hole=0.45,
+            color_discrete_sequence=px.colors.sequential.Purples
+        )
 
-        top_produtos = pd.DataFrame({
-            "Produto":[
-                "Notebook",
-                "Monitor",
-                "Mouse",
-                "Teclado",
-                "Impressora"
-            ],
-            "Vendas":[
-                230,
-                180,
-                160,
-                140,
-                90
-            ]
-        })
-
-        st.dataframe(
-            top_produtos,
+        st.plotly_chart(
+            fig_pizza,
             use_container_width=True
         )
 
+    # GRÁFICO DE BARRAS
+
     with col2:
+
+        fig_barra = px.bar(
+            vendas_produto,
+            x="Produto",
+            y="Valor",
+            color="Valor",
+            title="📊 Vendas por Produto",
+            color_continuous_scale="purples"
+        )
+
+        st.plotly_chart(
+            fig_barra,
+            use_container_width=True
+        )
+
+    st.divider()
+
+    col3, col4 = st.columns(2)
+
+    with col3:
+
+        st.subheader("🏆 Top Produtos")
+
+        st.dataframe(
+            vendas_produto,
+            use_container_width=True
+        )
+
+    with col4:
 
         st.subheader("🎯 Meta Mensal")
 
@@ -189,8 +210,12 @@ elif pagina == "📊 Análise":
 
     st.title("📊 Análise Inteligente")
 
+    st.info(
+        "Faça upload de um arquivo Excel (.xlsx) ou CSV."
+    )
+
     arquivo = st.file_uploader(
-        "Envie Excel ou CSV",
+        "Selecione seu arquivo",
         type=["xlsx", "csv"]
     )
 
@@ -200,12 +225,11 @@ elif pagina == "📊 Análise":
 
             if arquivo.name.endswith(".csv"):
                 df = pd.read_csv(arquivo)
-
             else:
                 df = pd.read_excel(arquivo)
 
             st.success(
-                "✅ Arquivo carregado com sucesso"
+                "Arquivo carregado com sucesso!"
             )
 
             st.dataframe(
@@ -213,23 +237,21 @@ elif pagina == "📊 Análise":
                 use_container_width=True
             )
 
-            colunas = df.select_dtypes(
+            numericas = df.select_dtypes(
                 include=np.number
             ).columns
 
-            if len(colunas):
+            if len(numericas):
 
                 coluna = st.selectbox(
-                    "Selecione uma coluna",
-                    colunas
+                    "Escolha uma coluna numérica",
+                    numericas
                 )
 
                 fig = px.histogram(
                     df,
                     x=coluna,
-                    color_discrete_sequence=[
-                        "#4f46e5"
-                    ]
+                    color_discrete_sequence=["#4f46e5"]
                 )
 
                 st.plotly_chart(
@@ -237,9 +259,17 @@ elif pagina == "📊 Análise":
                     use_container_width=True
                 )
 
+            else:
+
+                st.warning(
+                    "Nenhuma coluna numérica encontrada."
+                )
+
         except Exception as erro:
 
-            st.error(str(erro))
+            st.error(
+                f"Erro: {erro}"
+            )
 
 # ==========================================
 # PREVISÕES
@@ -251,7 +281,7 @@ elif pagina == "📈 Previsões":
 
     previsao = pd.DataFrame({
 
-        "Mês":[
+        "Mês": [
             "Jul",
             "Ago",
             "Set",
@@ -260,7 +290,7 @@ elif pagina == "📈 Previsões":
             "Dez"
         ],
 
-        "Valor":[
+        "Valor": [
             150000,
             170000,
             190000,
@@ -270,21 +300,17 @@ elif pagina == "📈 Previsões":
         ]
     })
 
-    fig = px.bar(
+    fig_prev = px.bar(
         previsao,
         x="Mês",
         y="Valor",
         color="Valor",
-        color_continuous_scale="purples"
-    )
-
-    fig.update_layout(
-        paper_bgcolor="white",
-        plot_bgcolor="white"
+        color_continuous_scale="purples",
+        title="Previsão de Receitas"
     )
 
     st.plotly_chart(
-        fig,
+        fig_prev,
         use_container_width=True
     )
 
@@ -306,25 +332,16 @@ elif pagina == "⚙️ Configurações":
 
     moeda = st.selectbox(
         "Moeda",
-        [
-            "BRL",
-            "USD",
-            "EUR"
-        ]
+        ["BRL", "USD", "EUR"]
     )
 
     tema = st.selectbox(
         "Tema",
-        [
-            "Claro",
-            "Escuro"
-        ]
+        ["Claro", "Escuro"]
     )
 
-    if st.button(
-        "Salvar Configurações"
-    ):
+    if st.button("Salvar Configurações"):
 
         st.success(
-            "✅ Configurações salvas!"
+            "Configurações salvas com sucesso!"
         )
