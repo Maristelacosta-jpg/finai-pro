@@ -1,4 +1,6 @@
 import streamlit as st
+import pandas as pd
+import plotly.express as px
 
 st.set_page_config(
     page_title="FinAI Pro",
@@ -9,13 +11,46 @@ st.set_page_config(
 st.title("💰 FinAI Pro")
 st.subheader("Copiloto Financeiro com IA")
 
-st.markdown("---")
+arquivo = st.file_uploader(
+    "Envie uma planilha Excel",
+    type=["xlsx", "csv"]
+)
 
-col1, col2, col3, col4 = st.columns(4)
+if arquivo:
 
-col1.metric("Receita", "R$ 120.000", "18%")
-col2.metric("Lucro", "R$ 35.000", "12%")
-col3.metric("Clientes", "450", "8%")
-col4.metric("Pedidos", "1.250", "22%")
+    if arquivo.name.endswith(".csv"):
+        df = pd.read_csv(arquivo)
+    else:
+        df = pd.read_excel(arquivo)
 
-st.success("Aplicativo funcionando!")
+    st.success("Arquivo carregado com sucesso!")
+
+    st.dataframe(df)
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Total de registros",
+        len(df)
+    )
+
+    col2.metric(
+        "Colunas",
+        len(df.columns)
+    )
+
+    coluna = st.selectbox(
+        "Escolha uma coluna numérica",
+        df.select_dtypes(include="number").columns
+    )
+
+    fig = px.histogram(
+        df,
+        x=coluna,
+        color_discrete_sequence=["#00D4FF"]
+    )
+
+    st.plotly_chart(
+        fig,
+        use_container_width=True
+    )
