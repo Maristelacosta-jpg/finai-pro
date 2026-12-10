@@ -9,46 +9,126 @@ st.set_page_config(
     layout="wide"
 )
 
-# MENU LATERAL
+# =========================
+# ESTILO PREMIUM
+# =========================
+
+st.markdown("""
+<style>
+
+.stApp{
+    background: linear-gradient(135deg,#0f172a,#1e293b);
+}
+
+[data-testid="stSidebar"]{
+    background-color:#111827;
+}
+
+h1,h2,h3{
+    color:white;
+}
+
+div[data-testid="metric-container"]{
+    background:#1e293b;
+    border:1px solid #334155;
+    padding:18px;
+    border-radius:15px;
+    box-shadow:0px 4px 20px rgba(0,0,0,0.3);
+}
+
+.block-container{
+    padding-top:2rem;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+# =========================
+# SIDEBAR
+# =========================
+
 with st.sidebar:
-    st.title("💰 FinAI Pro")
-    st.markdown("### Copiloto Financeiro")
-    
+
+    st.markdown("## 💰 FinAI Pro")
+    st.caption("Copiloto Financeiro com IA")
+
     pagina = st.radio(
-        "Navegação",
+        "Menu",
         [
-            "Dashboard",
-            "Análise de Dados",
-            "Previsões",
-            "Configurações"
+            "🏠 Dashboard",
+            "📊 Análise",
+            "📈 Previsões",
+            "⚙️ Configurações"
         ]
     )
 
+# =========================
 # DASHBOARD
-if pagina == "Dashboard":
+# =========================
+
+if pagina == "🏠 Dashboard":
 
     st.title("🚀 Dashboard Executivo")
 
-    col1, col2, col3, col4 = st.columns(4)
+    c1,c2,c3,c4 = st.columns(4)
 
-    col1.metric("💰 Receita", "R$ 120.000", "+18%")
-    col2.metric("📈 Lucro", "R$ 35.000", "+12%")
-    col3.metric("👥 Clientes", "450", "+8%")
-    col4.metric("🛒 Pedidos", "1250", "+22%")
+    c1.metric(
+        "💰 Receita",
+        "R$ 120.000",
+        "+18%"
+    )
+
+    c2.metric(
+        "📈 Lucro",
+        "R$ 35.000",
+        "+12%"
+    )
+
+    c3.metric(
+        "👥 Clientes",
+        "450",
+        "+8%"
+    )
+
+    c4.metric(
+        "🛒 Pedidos",
+        "1.250",
+        "+22%"
+    )
 
     st.markdown("---")
 
-    dados = pd.DataFrame({
-        "Mês": ["Jan","Fev","Mar","Abr","Mai","Jun"],
-        "Vendas": [50,70,65,90,120,140]
+    vendas = pd.DataFrame({
+        "Mês":[
+            "Jan",
+            "Fev",
+            "Mar",
+            "Abr",
+            "Mai",
+            "Jun"
+        ],
+        "Valor":[
+            50000,
+            70000,
+            65000,
+            90000,
+            120000,
+            140000
+        ]
     })
 
     fig = px.line(
-        dados,
+        vendas,
         x="Mês",
-        y="Vendas",
+        y="Valor",
         markers=True,
-        title="Evolução das Vendas"
+        title="Crescimento das Vendas"
+    )
+
+    fig.update_layout(
+        paper_bgcolor="#1e293b",
+        plot_bgcolor="#1e293b",
+        font_color="white"
     )
 
     st.plotly_chart(
@@ -56,14 +136,17 @@ if pagina == "Dashboard":
         use_container_width=True
     )
 
-# ANÁLISE DE DADOS
-elif pagina == "Análise de Dados":
+# =========================
+# ANALISE
+# =========================
 
-    st.title("📊 Análise Financeira")
+elif pagina == "📊 Análise":
+
+    st.title("📊 Análise de Planilhas")
 
     arquivo = st.file_uploader(
-        "Carregue uma planilha Excel ou CSV",
-        type=["xlsx", "csv"]
+        "Envie um arquivo Excel ou CSV",
+        type=["xlsx","csv"]
     )
 
     if arquivo:
@@ -72,6 +155,7 @@ elif pagina == "Análise de Dados":
 
             if arquivo.name.endswith(".csv"):
                 df = pd.read_csv(arquivo)
+
             else:
                 df = pd.read_excel(arquivo)
 
@@ -79,26 +163,21 @@ elif pagina == "Análise de Dados":
 
             st.dataframe(df)
 
-            st.metric(
-                "Quantidade de Registros",
-                len(df)
-            )
-
-            colunas_numericas = df.select_dtypes(
+            colunas = df.select_dtypes(
                 include=np.number
             ).columns
 
-            if len(colunas_numericas) > 0:
+            if len(colunas):
 
                 coluna = st.selectbox(
                     "Escolha uma coluna",
-                    colunas_numericas
+                    colunas
                 )
 
                 fig = px.histogram(
                     df,
                     x=coluna,
-                    title=f"Análise de {coluna}"
+                    color_discrete_sequence=["#00D4FF"]
                 )
 
                 st.plotly_chart(
@@ -106,48 +185,50 @@ elif pagina == "Análise de Dados":
                     use_container_width=True
                 )
 
-            else:
-                st.warning(
-                    "Não encontrei colunas numéricas."
-                )
-
         except Exception as erro:
-            st.error(str(erro))
 
-# PREVISÕES
-elif pagina == "Previsões":
+            st.error(erro)
+
+# =========================
+# PREVISAO
+# =========================
+
+elif pagina == "📈 Previsões":
 
     st.title("📈 Previsão de Vendas")
 
-    meses = [
-        "Jul",
-        "Ago",
-        "Set",
-        "Out",
-        "Nov",
-        "Dez"
-    ]
+    previsao = pd.DataFrame({
 
-    previsao = [
-        150,
-        165,
-        180,
-        195,
-        210,
-        230
-    ]
+        "Mês":[
+            "Jul",
+            "Ago",
+            "Set",
+            "Out",
+            "Nov",
+            "Dez"
+        ],
 
-    df_prev = pd.DataFrame({
-        "Mês": meses,
-        "Previsão": previsao
+        "Previsão":[
+            150000,
+            170000,
+            185000,
+            210000,
+            240000,
+            280000
+        ]
     })
 
     fig = px.bar(
-        df_prev,
+        previsao,
         x="Mês",
         y="Previsão",
-        color="Previsão",
-        title="Previsão dos Próximos Meses"
+        color="Previsão"
+    )
+
+    fig.update_layout(
+        paper_bgcolor="#1e293b",
+        plot_bgcolor="#1e293b",
+        font_color="white"
     )
 
     st.plotly_chart(
@@ -156,23 +237,32 @@ elif pagina == "Previsões":
     )
 
     st.success(
-        "Previsão gerada com base na tendência atual."
+        "Tendência positiva para os próximos meses."
     )
 
+# =========================
 # CONFIGURAÇÕES
-elif pagina == "Configurações":
+# =========================
+
+elif pagina == "⚙️ Configurações":
 
     st.title("⚙️ Configurações")
 
-    st.text_input(
+    empresa = st.text_input(
         "Nome da Empresa"
     )
 
-    st.selectbox(
+    moeda = st.selectbox(
         "Moeda",
-        ["BRL", "USD", "EUR"]
+        [
+            "BRL",
+            "USD",
+            "EUR"
+        ]
     )
 
-    st.button(
-        "Salvar Configurações"
-    )
+    if st.button("Salvar"):
+
+        st.success(
+            "Configurações salvas!"
+        )
