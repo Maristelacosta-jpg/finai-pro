@@ -3,54 +3,61 @@ import pandas as pd
 import plotly.express as px
 import numpy as np
 
+# ==================================
+# CONFIGURAÇÃO DA PÁGINA
+# ==================================
+
 st.set_page_config(
     page_title="FinAI Pro",
     page_icon="💰",
     layout="wide"
 )
 
-# =========================
-# ESTILO PREMIUM
-# =========================
+# ==================================
+# ESTILO CLARO PROFISSIONAL
+# ==================================
 
 st.markdown("""
 <style>
 
-.stApp{
-    background: linear-gradient(135deg,#0f172a,#1e293b);
+.stApp {
+    background-color: #f8fafc;
 }
 
-[data-testid="stSidebar"]{
-    background-color:#111827;
+[data-testid="stSidebar"] {
+    background-color: #ffffff;
+    border-right: 1px solid #e5e7eb;
 }
 
-h1,h2,h3{
-    color:white;
+h1, h2, h3 {
+    color: #111827;
 }
 
-div[data-testid="metric-container"]{
-    background:#1e293b;
-    border:1px solid #334155;
-    padding:18px;
-    border-radius:15px;
-    box-shadow:0px 4px 20px rgba(0,0,0,0.3);
+div[data-testid="metric-container"] {
+    background: white;
+    border: 1px solid #e5e7eb;
+    padding: 18px;
+    border-radius: 16px;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.08);
 }
 
-.block-container{
-    padding-top:2rem;
+.block-container {
+    padding-top: 2rem;
 }
 
 </style>
 """, unsafe_allow_html=True)
 
-# =========================
+# ==================================
 # SIDEBAR
-# =========================
+# ==================================
 
 with st.sidebar:
 
-    st.markdown("## 💰 FinAI Pro")
+    st.markdown("# 💰 FinAI Pro")
     st.caption("Copiloto Financeiro com IA")
+
+    st.divider()
 
     pagina = st.radio(
         "Menu",
@@ -62,15 +69,15 @@ with st.sidebar:
         ]
     )
 
-# =========================
+# ==================================
 # DASHBOARD
-# =========================
+# ==================================
 
 if pagina == "🏠 Dashboard":
 
     st.title("🚀 Dashboard Executivo")
 
-    c1,c2,c3,c4 = st.columns(4)
+    c1, c2, c3, c4 = st.columns(4)
 
     c1.metric(
         "💰 Receita",
@@ -96,25 +103,11 @@ if pagina == "🏠 Dashboard":
         "+22%"
     )
 
-    st.markdown("---")
+    st.divider()
 
     vendas = pd.DataFrame({
-        "Mês":[
-            "Jan",
-            "Fev",
-            "Mar",
-            "Abr",
-            "Mai",
-            "Jun"
-        ],
-        "Valor":[
-            50000,
-            70000,
-            65000,
-            90000,
-            120000,
-            140000
-        ]
+        "Mês": ["Jan","Fev","Mar","Abr","Mai","Jun"],
+        "Valor": [50000,70000,65000,90000,120000,140000]
     })
 
     fig = px.line(
@@ -122,13 +115,13 @@ if pagina == "🏠 Dashboard":
         x="Mês",
         y="Valor",
         markers=True,
-        title="Crescimento das Vendas"
+        title="Evolução das Vendas"
     )
 
     fig.update_layout(
-        paper_bgcolor="#1e293b",
-        plot_bgcolor="#1e293b",
-        font_color="white"
+        paper_bgcolor="white",
+        plot_bgcolor="white",
+        font_color="#111827"
     )
 
     st.plotly_chart(
@@ -136,9 +129,45 @@ if pagina == "🏠 Dashboard":
         use_container_width=True
     )
 
-# =========================
-# ANALISE
-# =========================
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.subheader("🏆 Top Produtos")
+
+        top_produtos = pd.DataFrame({
+            "Produto": [
+                "Notebook",
+                "Mouse",
+                "Teclado",
+                "Monitor",
+                "Impressora"
+            ],
+            "Vendas": [
+                230,
+                180,
+                150,
+                120,
+                90
+            ]
+        })
+
+        st.dataframe(
+            top_produtos,
+            use_container_width=True
+        )
+
+    with col2:
+        st.subheader("🎯 Meta Mensal")
+
+        st.progress(85)
+
+        st.success(
+            "85% da meta alcançada."
+        )
+
+# ==================================
+# ANÁLISE
+# ==================================
 
 elif pagina == "📊 Análise":
 
@@ -146,7 +175,7 @@ elif pagina == "📊 Análise":
 
     arquivo = st.file_uploader(
         "Envie um arquivo Excel ou CSV",
-        type=["xlsx","csv"]
+        type=["xlsx", "csv"]
     )
 
     if arquivo:
@@ -155,13 +184,15 @@ elif pagina == "📊 Análise":
 
             if arquivo.name.endswith(".csv"):
                 df = pd.read_csv(arquivo)
-
             else:
                 df = pd.read_excel(arquivo)
 
             st.success("Arquivo carregado com sucesso!")
 
-            st.dataframe(df)
+            st.dataframe(
+                df,
+                use_container_width=True
+            )
 
             colunas = df.select_dtypes(
                 include=np.number
@@ -177,7 +208,7 @@ elif pagina == "📊 Análise":
                 fig = px.histogram(
                     df,
                     x=coluna,
-                    color_discrete_sequence=["#00D4FF"]
+                    color_discrete_sequence=["#2563eb"]
                 )
 
                 st.plotly_chart(
@@ -187,11 +218,13 @@ elif pagina == "📊 Análise":
 
         except Exception as erro:
 
-            st.error(erro)
+            st.error(
+                f"Erro ao processar arquivo: {erro}"
+            )
 
-# =========================
-# PREVISAO
-# =========================
+# ==================================
+# PREVISÕES
+# ==================================
 
 elif pagina == "📈 Previsões":
 
@@ -199,7 +232,7 @@ elif pagina == "📈 Previsões":
 
     previsao = pd.DataFrame({
 
-        "Mês":[
+        "Mês": [
             "Jul",
             "Ago",
             "Set",
@@ -208,7 +241,7 @@ elif pagina == "📈 Previsões":
             "Dez"
         ],
 
-        "Previsão":[
+        "Previsão": [
             150000,
             170000,
             185000,
@@ -222,13 +255,13 @@ elif pagina == "📈 Previsões":
         previsao,
         x="Mês",
         y="Previsão",
-        color="Previsão"
+        color="Previsão",
+        color_continuous_scale="Blues"
     )
 
     fig.update_layout(
-        paper_bgcolor="#1e293b",
-        plot_bgcolor="#1e293b",
-        font_color="white"
+        paper_bgcolor="white",
+        plot_bgcolor="white"
     )
 
     st.plotly_chart(
@@ -240,9 +273,9 @@ elif pagina == "📈 Previsões":
         "Tendência positiva para os próximos meses."
     )
 
-# =========================
+# ==================================
 # CONFIGURAÇÕES
-# =========================
+# ==================================
 
 elif pagina == "⚙️ Configurações":
 
@@ -261,8 +294,8 @@ elif pagina == "⚙️ Configurações":
         ]
     )
 
-    if st.button("Salvar"):
+    if st.button("Salvar Configurações"):
 
         st.success(
-            "Configurações salvas!"
+            "Configurações salvas com sucesso!"
         )
